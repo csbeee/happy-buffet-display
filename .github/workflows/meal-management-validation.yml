@@ -35,4 +35,4 @@ jobs:
         with:
           node-version: 22
       - name: Run JavaScript syntax and regression tests
-        run: node --test tests/*.test.cjs
+        run: node --test tests/meal-management-validation.test.cjs

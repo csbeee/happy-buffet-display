@@ -48,6 +48,7 @@ test('roster duplicate protection is write-only for tablet users and atomic with
   assert.ok(rules.includes('getAfter(entryPath).data.status == "confirmed"'));
   assert.equal(rules.includes('rosterPath'), false, 'tablet claim writes do not read individual claim/member records');
   assert.ok(source.includes('checkedRosterIds.size > 498'));
+  assert.ok(source.includes('이미 접수되었거나 저장 권한을 확인할 수 없습니다.'));
   assert.equal(rules.includes('allow get, list: if true;'), false);
 });
 

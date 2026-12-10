@@ -1,6 +1,6 @@
 name: Firebase Hosting Test Site
 
-# Deploy the dedicated test branch to the isolated happybuffet-test Hosting site.
+# Deploy the dedicated test and development branches to the isolated happybuffet-test Hosting site.
 # This workflow deploys Hosting and Firestore rules to the isolated test project only. It never deploys Functions.
 # Required repository secrets: FIREBASE_TEST_PROJECT_ID=happybuffet-test and FIREBASE_TEST_TOKEN.
 
@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - test/meal-management-ci-validation
+      - feature/development
   workflow_dispatch:
 
 permissions:
@@ -22,7 +23,7 @@ jobs:
     name: Deploy isolated Firebase test site
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout test branch
+      - name: Checkout selected test/development branch
         uses: actions/checkout@v4
 
       - name: Validate test-only target and trigger branch
@@ -33,8 +34,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$DEPLOY_REF" != "refs/heads/test/meal-management-ci-validation" ]]; then
-            echo "Refusing deployment from non-test branch: $DEPLOY_REF"
+          if [[ "$DEPLOY_REF" != "refs/heads/test/meal-management-ci-validation" && "$DEPLOY_REF" != "refs/heads/feature/development" ]]; then
+            echo "Refusing deployment from non-test/development branch: $DEPLOY_REF"
             exit 1
           fi
           if [[ "$TEST_PROJECT_ID" != "happybuffet-test" ]]; then

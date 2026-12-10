@@ -575,7 +575,9 @@ reviewEntryButton.addEventListener("click", async () => {
     updateCalculatedCount();
   } catch (error) {
     console.error("식수 기록 저장 실패:", error);
-    entryMessage.textContent = error?.message || "저장하지 못했습니다. 입력 내용은 유지했으니 연결 상태를 확인한 뒤 다시 시도해 주세요.";
+    entryMessage.textContent = error?.code === "permission-denied"
+      ? "선택한 사전 명단이 이미 접수되었거나 저장 권한을 확인할 수 없습니다. 명단을 확인해 주세요. 입력 내용은 유지됩니다."
+      : error?.message || "저장하지 못했습니다. 입력 내용은 유지했으니 연결 상태를 확인한 뒤 다시 시도해 주세요.";
   } finally {
     savingEntry = false;
     reviewEntryButton.disabled = false;

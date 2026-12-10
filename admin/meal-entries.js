@@ -238,6 +238,8 @@ async function save(ev){ev.preventDefault();if(!selected)return;const mode=$("ed
     }
   }
   const newPaths=new Set(newClaims.map(claim=>claim.path));
+  const writesToClaims=oldClaims.filter(claim=>!newPaths.has(claim.path)&&claimByPath.get(claim.path)?.exists()).length+newClaims.length;
+  if(writesToClaims+2>500)throw Error("명단을 한 번에 크게 변경할 수 없습니다. 기존 명단을 먼저 줄여 저장한 뒤 새 명단을 추가해 주세요.");
   oldClaims.forEach(claim=>{
     if(!newPaths.has(claim.path)&&claimByPath.get(claim.path)?.exists())tx.delete(claim);
   });

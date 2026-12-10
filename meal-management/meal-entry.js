@@ -483,6 +483,12 @@ reviewEntryButton.addEventListener("click", async () => {
     entryMessage.textContent = "식수 인원은 1~500명 사이의 정수로 입력해 주세요."; countInput.focus(); return;
   }
   if (count < 1 || count > 500) { entryMessage.textContent = "계산된 식수는 1~500명이어야 합니다."; return; }
+  // Firestore transactions allow at most 500 writes; two writes are reserved
+  // for the visit counter and meal entry.
+  if (checkedRosterIds.size > 498) {
+    entryMessage.textContent = "한 번에 선택할 수 있는 사전 명단은 최대 498명입니다. 나머지는 추가 인원으로 입력해 주세요.";
+    return;
+  }
   if (!signatureHasInk) { entryMessage.textContent = "서명을 입력해 주세요."; return; }
 
   const mode = rosterMembers.length > 0 ? "mixed" : "total";

@@ -46,6 +46,8 @@ test('roster duplicate protection is write-only for tablet users and atomic with
   assert.ok(rules.includes('allow create: if validRosterClaim(claimScope, rosterId);'));
   assert.ok(rules.includes('getAfter(entryPath).data.rosterIds.hasAny([rosterId])'));
   assert.ok(rules.includes('getAfter(entryPath).data.status == "confirmed"'));
+  assert.equal(rules.includes('rosterPath'), false, 'tablet claim writes do not read individual claim/member records');
+  assert.ok(source.includes('checkedRosterIds.size > 498'));
   assert.equal(rules.includes('allow get, list: if true;'), false);
 });
 
@@ -56,6 +58,7 @@ test('admin ledger edits synchronize roster claims when date, meal period or ros
   assert.ok(source.includes('tx.delete(claim)'));
   assert.ok(source.includes('tx.set(claim,'));
   assert.ok(source.includes('이미 다른 접수에 포함된 사람이 있습니다.'));
+  assert.ok(source.includes('writesToClaims+2>500'));
 });
 
 test('meal entry and admin JavaScript parse successfully', () => {

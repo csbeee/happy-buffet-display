@@ -123,7 +123,6 @@ service cloud.firestore {
     // Public clients can create claims atomically with an entry, but cannot read them.
     function validRosterClaim(claimScope, rosterId) {
       let d = request.resource.data;
-      let rosterPath = /databases/$(database)/documents/companyRosters/$(rosterId);
       let entryPath = /databases/$(database)/documents/mealEntries/$(d.entryId);
       return d.keys().hasOnly([
           "companyId", "serviceDate", "mealPeriod", "rosterId", "entryId", "createdAt"
@@ -135,8 +134,6 @@ service cloud.firestore {
         && d.entryId is string && d.entryId.size() > 0
         && d.createdAt == request.time
         && claimScope == d.companyId + "_" + d.serviceDate + "_" + d.mealPeriod
-        && exists(rosterPath)
-        && get(rosterPath).data.companyId == d.companyId
         && existsAfter(entryPath)
         && getAfter(entryPath).data.companyId == d.companyId
         && getAfter(entryPath).data.serviceDate == d.serviceDate

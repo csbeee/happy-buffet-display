@@ -200,6 +200,10 @@ function getServicePeriod() {
   return { serviceDate, mealPeriod: hour >= 16 ? "dinner" : "lunch" };
 }
 
+function getRosterClaimScope(companyId, serviceDate, mealPeriod) {
+  return `${companyId}_${serviceDate}_${mealPeriod}`;
+}
+
 async function loadNextGroupNumber(company) {
   const { serviceDate, mealPeriod } = getServicePeriod();
   const counterRef = doc(db, "mealEntryCounters", `${company.id}_${serviceDate}_${mealPeriod}`);
@@ -511,6 +515,24 @@ reviewEntryButton.addEventListener("click", async () => {
         lastGroupNumber: nextGroup,
         updatedAt: serverTimestamp()
       }, { merge: true });
+
+      // Claim each selected roster member in the same transaction as the meal entry.
+      // Claims are write-only for tablet users: an existing claim makes this create fail
+      // under Firestore rules without exposing another visitor's identity or visit details.
+      const rosterIds = [...new Set(checkedRosterIds)];
+      const claimScope = getRosterClaimScope(selectedCompany.id, serviceDate, mealPeriod);
+      rosterIds.forEach((rosterId) => {
+        const claimRef = doc(db, "mealRosterClaims", claimScope, "members", rosterId);
+        transaction.set(claimRef, {
+          companyId: selectedCompany.id,
+          serviceDate,
+          mealPeriod,
+          rosterId,
+          entryId: entryRef.id,
+          createdAt: serverTimestamp()
+        });
+      });
+
       transaction.set(entryRef, {
         companyId: selectedCompany.id,
         companyName: selectedCompany.name,
@@ -519,7 +541,7 @@ reviewEntryButton.addEventListener("click", async () => {
         groupNumber: nextGroup,
         entryMode: mode,
         headcount: count,
-        rosterIds: [...checkedRosterIds],
+        rosterIds,
         representativeName: "",
         signatureDataUrl,
         submissionId,

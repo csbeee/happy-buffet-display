@@ -119,6 +119,38 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // A roster member may be claimed once per company/date/meal period.
+    // Public clients can create claims atomically with an entry, but cannot read them.
+    function validRosterClaim(claimScope, rosterId) {
+      let d = request.resource.data;
+      let rosterPath = /databases/$(database)/documents/companyRosters/$(rosterId);
+      let entryPath = /databases/$(database)/documents/mealEntries/$(d.entryId);
+      return d.keys().hasOnly([
+          "companyId", "serviceDate", "mealPeriod", "rosterId", "entryId", "createdAt"
+        ])
+        && d.companyId is string && d.companyId.size() > 0
+        && validServiceDate(d.serviceDate)
+        && d.mealPeriod in ["lunch", "dinner"]
+        && d.rosterId == rosterId
+        && d.entryId is string && d.entryId.size() > 0
+        && d.createdAt == request.time
+        && claimScope == d.companyId + "_" + d.serviceDate + "_" + d.mealPeriod
+        && exists(rosterPath)
+        && get(rosterPath).data.companyId == d.companyId
+        && existsAfter(entryPath)
+        && getAfter(entryPath).data.companyId == d.companyId
+        && getAfter(entryPath).data.serviceDate == d.serviceDate
+        && getAfter(entryPath).data.mealPeriod == d.mealPeriod
+        && getAfter(entryPath).data.rosterIds.hasAny([rosterId])
+        && getAfter(entryPath).data.status == "confirmed";
+    }
+
+    match /mealRosterClaims/{claimScope}/members/{rosterId} {
+      allow get, list: if isAdmin();
+      allow create: if validRosterClaim(claimScope, rosterId);
+      allow update, delete: if isAdmin();
+    }
+
     match /mealEntryEditHistory/{historyId} {
       allow read, write: if isAdmin();
     }

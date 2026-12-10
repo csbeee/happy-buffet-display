@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - feature/development
       - test/meal-management-ci-validation
   pull_request:
     branches:
+      - feature/development
       - feature/meal-management-tablet
       - main
     paths:
@@ -14,6 +16,7 @@ on:
       - "meal-management/**"
       - "admin/**"
       - "firebase/**"
+      - "firestore.rules"
       - "tests/**"
       - ".github/workflows/meal-management-validation.yml"
 

@@ -35,6 +35,29 @@ test('meal entry writes visit counter and entry atomically', () => {
   assert.ok(source.includes('rosterIds'));
 });
 
+test('roster duplicate protection is write-only for tablet users and atomic with meal entries', () => {
+  const source = read('meal-management/meal-entry.js');
+  const rules = read('firestore.rules');
+  assert.ok(source.includes('getRosterClaimScope'));
+  assert.ok(source.includes('transaction.set(claimRef'));
+  assert.ok(source.includes('entryId: entryRef.id'));
+  assert.ok(rules.includes('match /mealRosterClaims/{claimScope}/members/{rosterId}'));
+  assert.ok(rules.includes('allow get, list: if isAdmin();'));
+  assert.ok(rules.includes('allow create: if validRosterClaim(claimScope, rosterId);'));
+  assert.ok(rules.includes('getAfter(entryPath).data.rosterIds.hasAny([rosterId])'));
+  assert.ok(rules.includes('getAfter(entryPath).data.status == "confirmed"'));
+  assert.equal(rules.includes('allow get, list: if true;'), false);
+});
+
+test('admin ledger edits synchronize roster claims when date, meal period or roster changes', () => {
+  const source = read('admin/meal-entries.js');
+  assert.ok(source.includes('rosterClaimScope'));
+  assert.ok(source.includes('mealRosterClaims'));
+  assert.ok(source.includes('tx.delete(claim)'));
+  assert.ok(source.includes('tx.set(claim,'));
+  assert.ok(source.includes('이미 다른 접수에 포함된 사람이 있습니다.'));
+});
+
 test('meal entry and admin JavaScript parse successfully', () => {
   const moduleFiles = [
     'meal-management/meal-entry.js',

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>이번 주 추천메뉴 | 행복을 담은 한식뷔페</title>
+  <link rel="stylesheet" href="./recommendations.css">
+  <link rel="stylesheet" href="./weekly-recommendations.css">
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>이번 주 추천메뉴</h1>
+      <p>메뉴 라이브러리와 과거 제공 이력을 분석해 월요일부터 토요일 중식까지 추천합니다.</p>
+    </div>
+    <nav>
+      <a href="./index.html">관리자 화면</a>
+      <a href="./recommendations.html">메뉴 통계</a>
+      <a href="./history.html">메뉴 이력</a>
+    </nav>
+  </header>
+  <main class="main weekly-main">
+    <section class="weekly-toolbar">
+      <div>
+        <span class="weekly-eyebrow">WEEKLY MENU PLAN</span>
+        <h2 id="weekRange">추천 주간을 확인하고 있습니다.</h2>
+        <p id="generationInfo">목요일에 다음 주 메뉴를 새롭게 추천합니다.</p>
+      </div>
+      <button id="refreshBtn" type="button">추천메뉴 확인</button>
+    </section>
+    <div id="status" class="status" role="status">추천메뉴를 준비하고 있습니다.</div>
+    <section id="weeklyPlan" class="weekly-plan" aria-live="polite"></section>
+    <p class="footnote">추천 구성: 국·찌개 1종, 메인 메뉴 2종, 반찬 6종. 김치와 후식은 주간 추천 목록에서 제외합니다.</p>
+    <p class="footnote">매주 목요일 관리자가 이 페이지를 열면 다음 주 추천메뉴를 자동 생성하고 저장합니다. 같은 주에는 저장된 추천 결과를 유지해 여러 기기에서 동일하게 표시합니다.</p>
+  </main>
+  <script type="module" src="./auth.js"></script>
+  <script type="module" src="./weekly-recommendations.js"></script>
+</body>
+</html>

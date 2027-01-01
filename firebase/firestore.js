@@ -583,7 +583,7 @@ export async function getWeeklyRecommendation(weekStart) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(weekStart || ""))) {
         throw new Error("추천 주간 날짜가 올바르지 않습니다.");
     }
-    const snapshot = await getDoc(doc(db, "weeklyRecommendations", weekStart));
+    const snapshot = await getDoc(doc(db, "menuSchedules", "weekly-recommendation-" + weekStart));
     return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
 }
 
@@ -591,7 +591,7 @@ export async function saveWeeklyRecommendationIfMissing(record) {
     if (!record?.weekStart || !/^\d{4}-\d{2}-\d{2}$/.test(record.weekStart)) {
         throw new Error("저장할 추천 주간 날짜가 올바르지 않습니다.");
     }
-    const recommendationRef = doc(db, "weeklyRecommendations", record.weekStart);
+    const recommendationRef = doc(db, "menuSchedules", "weekly-recommendation-" + record.weekStart);
     return await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(recommendationRef);
         if (snapshot.exists()) {

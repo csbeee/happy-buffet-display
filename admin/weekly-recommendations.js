@@ -41,7 +41,7 @@ function getTargetWeekStart() {
   const daysSinceMonday = (day + 6) % 7;
   let monday = addDays(today, -daysSinceMonday);
   // 목요일부터는 다음 주 월~토 메뉴를 새로 추천합니다.
-  if (day >= 4) monday = addDays(monday, 7);
+  if (day === 0 || day >= 4) monday = addDays(monday, 7);
   return dateKey(monday);
 }
 

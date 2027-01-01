@@ -2,8 +2,7 @@ import { getMenuHistory } from "../firebase/firestore.js";
 
 const statusEl = document.getElementById("status");
 const summaryEl = document.getElementById("summary");
-const popularEl = document.getElementById("popularList");
-const categoryEl = document.getElementById("categoryList");
+const categoryStatsEl = document.getElementById("categoryStats");
 const tabButtons = [...document.querySelectorAll("[data-meal-filter]")];
 
 const CATEGORY_LABELS = {
@@ -12,6 +11,7 @@ const CATEGORY_LABELS = {
   side: "반찬",
   extra: "반찬"
 };
+const CATEGORY_ORDER = ["국 / 찌개", "메인 메뉴", "반찬"];
 let allHistory = [];
 let activeFilter = "lunch";
 
@@ -23,6 +23,20 @@ function dayOf(entry) {
   return new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
   }).format(date);
+}
+
+function todayInSeoul() {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
+}
+
+function daysBetween(fromDay, toDay) {
+  const from = Date.parse(fromDay + "T00:00:00Z");
+  const to = Date.parse(toDay + "T00:00:00Z");
+  return Number.isFinite(from) && Number.isFinite(to)
+    ? Math.max(0, Math.floor((to - from) / 86400000))
+    : null;
 }
 
 function addLines(target, value, category) {
@@ -42,15 +56,11 @@ function dishesForEntry(entry) {
 
   if (activeFilter === "lunch") {
     if (entry.displayMode !== "lunch") return result;
-    for (const key of ["soup", "main", "side", "extra"]) {
-      addLines(result, entry[key], key);
-    }
+    for (const key of ["soup", "main", "side", "extra"]) addLines(result, entry[key], key);
   } else {
     if (entry.displayMode !== "dinner") return result;
     const dinner = entry.dinner && typeof entry.dinner === "object" ? entry.dinner : {};
-    for (const key of ["soup", "main", "side", "extra"]) {
-      addLines(result, dinner[key], key);
-    }
+    for (const key of ["soup", "main", "side", "extra"]) addLines(result, dinner[key], key);
   }
   return result;
 }
@@ -71,35 +81,62 @@ function showMetric(label, value, note) {
   summaryEl.appendChild(card);
 }
 
-function renderRank(container, entries, countLabel, emptyMessage) {
-  container.replaceChildren();
+function renderCategoryTable(category, entries) {
+  const section = document.createElement("section");
+  section.className = "panel category-panel";
+
+  const heading = document.createElement("div");
+  heading.className = "panel-heading";
+  const title = document.createElement("h2");
+  title.textContent = category;
+  const description = document.createElement("p");
+  description.textContent = "제공 횟수와 마지막 제공일 기준으로 확인합니다.";
+  heading.append(title, description);
+  section.appendChild(heading);
+
   if (!entries.length) {
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = emptyMessage;
-    container.appendChild(empty);
-    return;
+    empty.textContent = "해당 카테고리의 메뉴 이력이 없습니다.";
+    section.appendChild(empty);
+    return section;
   }
 
-  const max = Math.max(1, ...entries.map(item => item.count));
-  entries.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "rank-row";
-    const name = document.createElement("div");
-    name.className = "rank-name";
-    name.textContent = item.name;
-    const track = document.createElement("div");
-    track.className = "bar-track";
-    const fill = document.createElement("div");
-    fill.className = "bar-fill";
-    fill.style.width = Math.max(3, item.count / max * 100) + "%";
-    track.appendChild(fill);
-    const count = document.createElement("div");
-    count.className = "rank-count";
-    count.textContent = countLabel(item);
-    row.append(name, track, count);
-    container.appendChild(row);
+  const tableWrap = document.createElement("div");
+  tableWrap.className = "stats-table-wrap";
+  const table = document.createElement("table");
+  table.className = "stats-table";
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+  ["메뉴명", "제공 횟수", "최근 제공일", "경과 일수"].forEach(label => {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = label;
+    headerRow.appendChild(th);
   });
+  thead.appendChild(headerRow);
+
+  const tbody = document.createElement("tbody");
+  for (const item of entries) {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.className = "stats-menu-name";
+    name.textContent = item.name;
+    const count = document.createElement("td");
+    count.textContent = item.count + "회";
+    const last = document.createElement("td");
+    last.textContent = item.lastDate;
+    const elapsed = document.createElement("td");
+    elapsed.className = "stats-elapsed";
+    elapsed.textContent = item.elapsedDays === null ? "-" : item.elapsedDays + "일";
+    row.append(name, count, last, elapsed);
+    tbody.appendChild(row);
+  }
+  table.append(thead, tbody);
+  tableWrap.appendChild(table);
+  section.appendChild(tableWrap);
+  return section;
 }
 
 function renderSelectedStats() {
@@ -108,9 +145,6 @@ function renderSelectedStats() {
   const specialDays = new Set(valid.filter(entry => entry.displayMode === "special")
     .map(dayOf).filter(day => !day.startsWith("unknown-")));
   const dishes = new Map();
-  const categories = new Map();
-  const dayDishSeen = new Set();
-  const dayCategorySeen = new Set();
   const selectedDays = new Set();
 
   for (const entry of valid) {
@@ -119,34 +153,37 @@ function renderSelectedStats() {
 
     for (const dish of dishesForEntry(entry)) {
       selectedDays.add(day);
-      const normalizedName = dish.name.toLocaleLowerCase("ko");
-      const dishKey = dish.category + "|" + normalizedName;
-      const dedupeDishKey = day + "|" + dishKey;
-      if (!dayDishSeen.has(dedupeDishKey)) {
-        dayDishSeen.add(dedupeDishKey);
-        const item = dishes.get(dishKey) || {
-          name: dish.name, category: dish.category, count: 0
-        };
-        item.count += 1;
-        dishes.set(dishKey, item);
-      }
-
-      const categoryKey = day + "|" + dish.category;
-      if (!dayCategorySeen.has(categoryKey)) {
-        dayCategorySeen.add(categoryKey);
-        categories.set(dish.category, {
-          name: dish.category,
-          count: (categories.get(dish.category)?.count || 0) + 1
-        });
-      }
+      const key = dish.category + "|" + dish.name.toLocaleLowerCase("ko");
+      const item = dishes.get(key) || {
+        name: dish.name, category: dish.category, dates: new Set()
+      };
+      item.dates.add(day);
+      dishes.set(key, item);
     }
   }
 
-  const dishList = [...dishes.values()];
+  const today = todayInSeoul();
+  const dishList = [...dishes.values()].map(item => {
+    const sortedDates = [...item.dates].sort();
+    const lastDate = sortedDates[sortedDates.length - 1];
+    return {
+      name: item.name,
+      category: item.category,
+      count: item.dates.size,
+      lastDate,
+      elapsedDays: daysBetween(lastDate, today)
+    };
+  });
+
   const sortedPopular = [...dishList].sort((a, b) =>
     b.count - a.count || a.name.localeCompare(b.name, "ko"));
-  const sortedCategories = [...categories.values()].sort((a, b) =>
-    b.count - a.count || a.name.localeCompare(b.name, "ko"));
+  const byCategory = new Map(CATEGORY_ORDER.map(category => [category, []]));
+  for (const item of dishList) byCategory.get(item.category).push(item);
+  for (const items of byCategory.values()) {
+    items.sort((a, b) =>
+      (b.elapsedDays ?? -1) - (a.elapsedDays ?? -1) ||
+      a.count - b.count || a.name.localeCompare(b.name, "ko"));
+  }
 
   summaryEl.replaceChildren();
   const mealLabel = activeFilter === "lunch" ? "점심" : "저녁";
@@ -154,12 +191,12 @@ function renderSelectedStats() {
   showMetric("기록된 날짜", String(selectedDays.size), "중복 날짜 제외");
   showMetric("서로 다른 메뉴", String(dishList.length), "국·찌개 / 메인 / 반찬");
   showMetric("가장 많이 제공된 메뉴", sortedPopular[0]?.name || "-",
-    sortedPopular[0] ? sortedPopular[0].count + "일 기록" : "해당 유형 기록 없음");
+    sortedPopular[0] ? sortedPopular[0].count + "회 제공" : "해당 유형 기록 없음");
 
-  renderRank(popularEl, sortedPopular.slice(0, 20), item => item.count + "일",
-    activeFilter === "dinner" ? "저녁 메뉴 이력이 없습니다." : "점심 메뉴 이력이 없습니다.");
-  renderRank(categoryEl, sortedCategories, item => item.count + "일",
-    "카테고리별 통계가 없습니다.");
+  categoryStatsEl.replaceChildren();
+  for (const category of CATEGORY_ORDER) {
+    categoryStatsEl.appendChild(renderCategoryTable(category, byCategory.get(category)));
+  }
 
   statusEl.textContent = "통계 계산 완료 · " + valid.length + "건 분석 · " + mealLabel +
     " · 김치·후식 제외 · 같은 날짜 메뉴 중복 제거";
@@ -179,8 +216,7 @@ async function load() {
     console.error("메뉴 통계 조회 실패:", error);
     statusEl.textContent = "통계를 불러오지 못했습니다. Firestore 읽기 권한을 확인해 주세요.";
     summaryEl.replaceChildren();
-    popularEl.replaceChildren();
-    categoryEl.replaceChildren();
+    categoryStatsEl.replaceChildren();
   }
 }
 

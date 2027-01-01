@@ -1,0 +1,27 @@
+.weekly-main { max-width: 1240px; }
+.weekly-toolbar {
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  padding:20px; margin-bottom:14px; background:#fff; border:1px solid #e1e7ef; border-radius:14px;
+}
+.weekly-eyebrow { color:#637b6b; font-size:11px; font-weight:800; letter-spacing:.12em; }
+.weekly-toolbar h2 { margin:4px 0; font-size:22px; color:#24372d; }
+.weekly-toolbar p { margin:0; color:#667085; font-size:13px; }
+.weekly-plan { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.weekly-day { min-width:0; padding:16px; background:#fff; border:1px solid #e1e7ef; border-radius:13px; }
+.weekly-day-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:10px; border-bottom:1px solid #edf0f4; }
+.weekly-day-heading h3 { margin:0; font-size:18px; color:#26382e; }
+.weekly-date { color:#778395; font-size:12px; white-space:nowrap; }
+.weekly-meals { display:grid; gap:12px; padding-top:12px; }
+.weekly-meal { padding:12px; border-radius:10px; background:#f7f9fb; }
+.weekly-meal h4 { margin:0 0 9px; font-size:14px; color:#315b45; }
+.weekly-category { display:grid; grid-template-columns:70px minmax(0,1fr); gap:7px; margin-top:7px; font-size:13px; }
+.weekly-category-label { color:#6b7785; font-weight:700; }
+.weekly-category-items { color:#263238; overflow-wrap:anywhere; }
+.weekly-loading,.weekly-error { padding:28px; background:#fff; border:1px solid #e1e7ef; border-radius:12px; text-align:center; color:#667085; }
+.weekly-error { color:#a33b32; }
+@media(max-width:760px) {
+  .weekly-toolbar { align-items:stretch; flex-direction:column; padding:15px; }
+  .weekly-toolbar button { width:100%; }
+  .weekly-plan { grid-template-columns:1fr; gap:10px; }
+  .weekly-day { padding:13px; }
+}

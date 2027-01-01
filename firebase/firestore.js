@@ -35,7 +35,9 @@ import {
 
     where,
     
-    onSnapshot
+    onSnapshot,
+
+    runTransaction
 
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -569,4 +571,34 @@ export async function setEnabled(
 
     );
 
+}
+
+/* ============================================
+   주간 추천 메뉴
+   - 주간 시작일(월요일)을 문서 ID로 사용
+   - 동시 접속 시 transaction으로 최초 1회만 생성
+============================================ */
+
+export async function getWeeklyRecommendation(weekStart) {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(weekStart || ""))) {
+        throw new Error("추천 주간 날짜가 올바르지 않습니다.");
+    }
+    const snapshot = await getDoc(doc(db, "weeklyRecommendations", weekStart));
+    return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+}
+
+export async function saveWeeklyRecommendationIfMissing(record) {
+    if (!record?.weekStart || !/^\\d{4}-\\d{2}-\\d{2}$/.test(record.weekStart)) {
+        throw new Error("저장할 추천 주간 날짜가 올바르지 않습니다.");
+    }
+    const recommendationRef = doc(db, "weeklyRecommendations", record.weekStart);
+    return await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(recommendationRef);
+        if (snapshot.exists()) {
+            return { id: snapshot.id, ...snapshot.data(), created: false };
+        }
+        const data = { ...record, createdAt: serverTimestamp() };
+        transaction.set(recommendationRef, data);
+        return { id: recommendationRef.id, ...record, created: true };
+    });
 }

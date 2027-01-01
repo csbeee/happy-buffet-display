@@ -580,7 +580,7 @@ export async function setEnabled(
 ============================================ */
 
 export async function getWeeklyRecommendation(weekStart) {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(weekStart || ""))) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(weekStart || ""))) {
         throw new Error("추천 주간 날짜가 올바르지 않습니다.");
     }
     const snapshot = await getDoc(doc(db, "weeklyRecommendations", weekStart));
@@ -588,7 +588,7 @@ export async function getWeeklyRecommendation(weekStart) {
 }
 
 export async function saveWeeklyRecommendationIfMissing(record) {
-    if (!record?.weekStart || !/^\\d{4}-\\d{2}-\\d{2}$/.test(record.weekStart)) {
+    if (!record?.weekStart || !/^\d{4}-\d{2}-\d{2}$/.test(record.weekStart)) {
         throw new Error("저장할 추천 주간 날짜가 올바르지 않습니다.");
     }
     const recommendationRef = doc(db, "weeklyRecommendations", record.weekStart);

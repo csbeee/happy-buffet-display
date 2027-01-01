@@ -32,22 +32,9 @@
     </div>
     <div id="status" class="status" role="status">통계를 계산하는 중입니다.</div>
     <section id="summary" class="summary-grid"></section>
-    <section class="panel">
-      <div class="panel-heading">
-        <h2>메뉴별 제공 빈도</h2>
-        <p>선택한 식사 유형에서 메뉴가 제공된 날짜 수 기준</p>
-      </div>
-      <div id="popularList" class="rank-list"></div>
-    </section>
-    <section class="panel">
-      <div class="panel-heading">
-        <h2>카테고리별 제공 빈도</h2>
-        <p>국·찌개, 메인 메뉴, 반찬만 집계합니다. 추가반찬은 반찬에 합산합니다.</p>
-      </div>
-      <div id="categoryList" class="rank-list"></div>
-    </section>
+    <section id="categoryStats" class="category-stats" aria-live="polite"></section>
     <p id="specialStatsNote" class="footnote">스페셜데이 메뉴는 일반 점심·저녁 통계에서 제외됩니다.</p>
-    <p class="footnote">최근 저장 이력 최대 500건을 분석합니다. 점심·저녁 구분이 없는 과거 기록은 집계하지 않습니다.</p>
+    <p class="footnote">최근 저장 이력 최대 500건을 분석합니다. 점심·저녁 구분이 없는 과거 기록은 집계하지 않습니다. 각 카테고리 표는 마지막 제공일이 오래된 메뉴부터 표시합니다.</p>
   </main>
   <script type="module" src="./auth.js"></script>
   <script type="module" src="./recommendations.js"></script>

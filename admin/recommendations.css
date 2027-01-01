@@ -18,19 +18,21 @@ button { min-height:42px; padding:9px 15px; border:0; border-radius:8px; backgro
 .metric-note { color:#667085; font-size:12px; margin-top:3px; }
 .panel-heading { margin-bottom:14px; }
 h2 { font-size:19px; margin:0; }
-.rank-list { display:grid; gap:12px; }
-.rank-row { display:grid; grid-template-columns:minmax(110px, 1fr) minmax(90px, 2fr) auto; gap:12px; align-items:center; }
-.rank-name { font-weight:700; overflow-wrap:anywhere; }
-.bar-track { height:10px; background:#edf1f6; border-radius:999px; overflow:hidden; }
-.bar-fill { height:100%; background:#4387d8; border-radius:999px; }
-.rank-count { color:#4b5563; font-size:13px; white-space:nowrap; }
-.recommend-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.recommend-card { border:1px solid #e1e7ef; border-radius:10px; padding:14px; background:#fbfcfe; }
-.recommend-card h3 { margin:0 0 5px; font-size:16px; overflow-wrap:anywhere; }
-.recommend-meta { color:#667085; font-size:13px; }
-.recommend-card button { margin-top:10px; width:100%; }
+.category-stats { display:grid; gap:2px; }
+.stats-table-wrap { width:100%; overflow-x:auto; }
+.stats-table { width:100%; border-collapse:collapse; font-size:14px; }
+.stats-table th,.stats-table td { padding:11px 10px; border-bottom:1px solid #edf0f4; text-align:left; }
+.stats-table thead th { color:#667085; background:#f8fafc; font-size:12px; font-weight:700; white-space:nowrap; }
+.stats-table tbody tr:last-child th,.stats-table tbody tr:last-child td { border-bottom:0; }
+.stats-menu-name { min-width:150px; font-weight:700; overflow-wrap:anywhere; }
+.stats-table td { white-space:nowrap; }
+.stats-elapsed { font-weight:800; color:#1d5f9e; }
 .empty { padding:24px 14px; text-align:center; color:#667085; background:#f8fafc; border-radius:8px; }
 .footnote { color:#667085; font-size:12px; margin:14px 2px; }
+.meal-tabs { display:flex; gap:10px; margin:0 0 14px; }
+.meal-tab { flex:1; background:#e9eef5; color:#27364a; border:1px solid #d7e0eb; }
+.meal-tab.active { background:#1976d2; border-color:#1976d2; color:#fff; }
+#specialStatsNote { margin-top:0; }
 @media(max-width:700px) {
  .page-header { align-items:flex-start; flex-direction:column; padding:16px; }
  h1 { font-size:22px; }
@@ -41,15 +43,9 @@ h2 { font-size:19px; margin:0; }
  .toolbar { align-items:stretch; flex-direction:column; padding:14px; }
  .toolbar button { width:100%; }
  .panel { padding:14px; }
- .rank-row { grid-template-columns:minmax(85px,1fr) minmax(60px,1fr) auto; gap:8px; font-size:13px; }
- .recommend-list { grid-template-columns:1fr; }
-}
-
-.meal-tabs { display:flex; gap:10px; margin:0 0 14px; }
-.meal-tab { flex:1; background:#e9eef5; color:#27364a; border:1px solid #d7e0eb; }
-.meal-tab.active { background:#1976d2; border-color:#1976d2; color:#fff; }
-#specialStatsNote { margin-top:0; }
-@media(max-width:600px) {
-  .meal-tabs { flex-direction:column; gap:7px; }
-  .meal-tab { width:100%; }
+ .stats-table { font-size:13px; }
+ .stats-table th,.stats-table td { padding:10px 7px; }
+ .stats-menu-name { min-width:120px; }
+ .meal-tabs { flex-direction:column; gap:7px; }
+ .meal-tab { width:100%; }
 }
